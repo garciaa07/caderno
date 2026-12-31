@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caderno</title>
+<meta name="description" content="Anote quanto entrou e saiu. O caderno faz a conta.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1c17">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<link rel="preload" href="fontes/BebasNeue.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-caderno" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9.5 3v18M12.5 8h3M12.5 12h3"/></symbol>
+  <symbol id="i-folha" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM13.5 7.500l3 3M12 20h8"/></symbol>
+  <symbol id="i-juros" viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></symbol>
+  <symbol id="i-resumo" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></symbol>
+  <symbol id="i-esq" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-dir" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-conta" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></symbol>
+  <symbol id="i-desfazer" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-teclado" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.500h.01M12 16.500h.01M15.500 16.500h.01"/></symbol>
+</svg>
+
+<!-- ENTRADA -->
+<main id="entrada" class="entrada" hidden>
+  <div class="cena" aria-hidden="true">
+    <video id="abertura" muted playsinline poster="img/abertura.jpg" preload="none"></video>
+  </div>
+  <div class="porta">
+    <h1 class="so-leitor" data-nome>Caderno</h1>
+    <p class="chamada">Escreva do seu jeito.<br>O caderno faz a conta.</p>
+    <form id="form-login" novalidate>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required>
+      <label for="senha">Senha</label>
+      <div class="com-botao">
+        <input id="senha" type="password" autocomplete="current-password" required>
+        <button type="button" id="ver-senha" aria-pressed="false">Mostrar</button>
+      </div>
+      <p id="dica-senha" class="dica" hidden>Use pelo menos 8 letras ou números.</p>
+      <p id="aviso-login" class="aviso" role="alert"></p>
+      <button class="bt ouro" id="bt-login">Entrar</button>
+      <button type="button" class="link" id="troca-login">Ainda não tenho conta</button>
+      <p class="dica" id="esqueci">Esqueceu a senha? Fale com quem cuida do site.</p>
+    </form>
+    <div id="sem-login" hidden>
+      <p id="texto-sem-login">O login ainda não foi ligado. Você já pode experimentar: as anotações ficam só neste aparelho.</p>
+      <button class="bt ouro" id="bt-testar">Experimentar agora</button>
+    </div>
+  </div>
+</main>
+
+<!-- SITE -->
+<div id="site" class="site" hidden>
+  <header class="cartaz">
+    <div class="topo">
+      <span class="marca" data-nome>Caderno</span>
+      <span id="nuvem" class="nuvem" role="status"></span>
+      <button class="icone" id="bt-conta" aria-label="Minha conta"><svg><use href="#i-conta"/></svg></button>
+    </div>
+    <div class="mes">
+      <button class="icone" id="mes-ant" aria-label="Mês anterior"><svg><use href="#i-esq"/></svg></button>
+      <strong id="mes-nome"></strong>
+      <button class="icone" id="mes-prox" aria-label="Próximo mês"><svg><use href="#i-dir"/></svg></button>
+    </div>
+    <div class="total" aria-live="polite">
+      <p id="total-rotulo">Sobrou</p>
+      <p id="total" class="numerao"></p>
+    </div>
+    <dl class="fichas">
+      <div><dt>Entrou</dt><dd id="t-entrou"></dd></div>
+      <div><dt>Saiu</dt><dd id="t-saiu"></dd></div>
+    </dl>
+    <p id="filtro-aviso" class="filtro-aviso"></p>
+  </header>
+
+  <nav class="abas" aria-label="Partes do site">
+    <button data-aba="caderno"><svg><use href="#i-caderno"/></svg>Caderno</button>
+    <button data-aba="folha"><svg><use href="#i-folha"/></svg>Folha</button>
+    <button data-aba="juros"><svg><use href="#i-juros"/></svg>Juros</button>
+    <button data-aba="resumo"><svg><use href="#i-resumo"/></svg>Resumo</button>
+  </nav>
+
+  <div class="papel">
+    <!-- CADERNO -->
+    <section id="aba-caderno" aria-label="Caderno">
+      <form id="escrever" class="escrever" autocomplete="off">
+        <label for="linha">O que você quer anotar?</label>
+        <div class="com-botao">
+          <input id="linha" type="text" maxlength="200" placeholder="mercado 250 + 80" enterkeyhint="done">
+          <button type="button" id="bt-teclado" aria-expanded="false" aria-controls="teclado" aria-label="Teclado de conta"><svg><use href="#i-teclado"/></svg></button>
+        </div>
+        <div id="entendi" class="entendi" aria-live="polite"></div>
+        <div id="teclado" class="teclado" hidden></div>
+        <div class="dia"><label for="dia">Dia</label><input type="date" id="dia" required></div>
+        <div class="dupla">
+          <button type="button" class="bt entrou" data-tipo="entrou">+ Entrou</button>
+          <button type="submit" class="bt saiu" data-tipo="saiu">− Saiu</button>
+        </div>
+      </form>
+
+      <div class="cadernos" id="cadernos" role="group" aria-label="Escolher caderno"></div>
+
+      <div class="acoes">
+        <button class="acao" id="bt-desfazer" disabled><svg><use href="#i-desfazer"/></svg>Desfazer</button>
+        <button class="acao" id="bt-juntar" aria-pressed="false">Juntar valores</button>
+      </div>
+
+      <div id="lista"></div>
+    </section>
+
+    <!-- FOLHA -->
+    <section id="aba-folha" aria-label="Folha para escrever" hidden>
+      <div class="folha-topo">
+        <button class="icone" id="folha-ant" aria-label="Folha anterior"><svg><use href="#i-esq"/></svg></button>
+        <h2 id="folha-num"></h2>
+        <button class="icone" id="folha-prox" aria-label="Próxima folha"><svg><use href="#i-dir"/></svg></button>
+      </div>
+      <div class="ferramentas">
+        <div class="modos" role="group" aria-label="Como escrever">
+          <button data-modo="digitar">Digitar</button>
+          <button data-modo="caneta">Usar o dedo</button>
+        </div>
+        <div class="canetas" id="canetas" role="group" aria-label="Caneta" hidden>
+          <button data-caneta="azul"><i></i>Azul</button>
+          <button data-caneta="preta"><i></i>Preta</button>
+          <button data-caneta="vermelha"><i></i>Vermelha</button>
+          <button data-caneta="borracha"><i></i>Borracha</button>
+          <button id="caneta-voltar"><svg><use href="#i-desfazer"/></svg>Desfazer</button>
+        </div>
+      </div>
+      <div class="pilha-folhas">
+        <div id="pagina" class="pagina">
+          <p id="folha-data" class="folha-data"></p>
+          <textarea id="folha-texto" aria-label="Texto da folha" maxlength="4000" spellcheck="false" autocapitalize="sentences"></textarea>
+          <canvas id="folha-tela" aria-label="Desenho feito com a caneta"></canvas>
+        </div>
+      </div>
+      <p id="folha-guardada" class="dica centro" role="status">Guardada neste aparelho</p>
+      <button class="bt ouro" id="folha-somar">Somar esta folha</button>
+      <div class="dupla">
+        <button class="bt vazado" id="folha-nova">Nova folha</button>
+        <button class="bt vazado perigo" id="folha-apagar">Apagar folha</button>
+      </div>
+    </section>
+
+    <!-- JUROS -->
+    <section id="aba-juros" aria-label="Juros" hidden>
+      <h2>Calcular juros</h2>
+      <div class="tipos" id="tipos-juros" role="group" aria-label="Tipo de conta"></div>
+      <form id="form-juros" autocomplete="off" novalidate></form>
+      <div id="res-juros" aria-live="polite"></div>
+    </section>
+
+    <!-- RESUMO -->
+    <section id="aba-resumo" aria-label="Resumo do mês" hidden>
+      <h2 id="resumo-titulo"></h2>
+      <div id="resumo"></div>
+    </section>
+  </div>
+
+  <div id="bandeja" class="bandeja" hidden></div>
+</div>
+
+<div id="recado" class="recado" role="status" hidden><span></span><button type="button">Desfazer</button></div>
+
+<!-- MUDAR ANOTAÇÃO -->
+<dialog id="dlg-mudar" aria-labelledby="mudar-tit">
+  <form id="form-mudar" autocomplete="off">
+    <h2 id="mudar-tit">Mudar anotação</h2>
+    <label for="m-texto">O que foi</label>
+    <input id="m-texto" maxlength="200" required>
+    <label for="m-conta">Valor ou conta</label>
+    <input id="m-conta" maxlength="200" required aria-describedby="m-entendi">
+    <p id="m-entendi" class="entendi" aria-live="polite"></p>
+    <fieldset class="dupla escolha">
+      <legend>Tipo</legend>
+      <label><input type="radio" name="m-tipo" value="entrou"><span>+ Entrou</span></label>
+      <label><input type="radio" name="m-tipo" value="saiu"><span>− Saiu</span></label>
+    </fieldset>
+    <label for="m-dia">Dia</label>
+    <input id="m-dia" type="date" required>
+    <label for="m-caderno">Caderno</label>
+    <select id="m-caderno"></select>
+    <button class="bt escuro">Guardar mudança</button>
+    <div class="dupla">
+      <button type="button" class="bt vazado" data-fechar>Voltar</button>
+      <button type="button" class="bt vazado perigo" id="m-apagar">Apagar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- NOVO CADERNO -->
+<dialog id="dlg-novo" aria-labelledby="novo-tit">
+  <form id="form-novo" autocomplete="off">
+    <h2 id="novo-tit">Novo caderno</h2>
+    <label for="n-nome">Nome</label>
+    <input id="n-nome" maxlength="40" placeholder="Viagem" required>
+    <button class="bt escuro">Criar caderno</button>
+    <button type="button" class="bt vazado" data-fechar>Voltar</button>
+  </form>
+</dialog>
+
+<!-- CONTA -->
+<dialog id="dlg-conta" aria-labelledby="conta-tit">
+  <h2 id="conta-tit">Minha conta</h2>
+  <p id="conta-email"></p>
+  <form id="form-senha">
+    <input type="email" id="conta-usuario" autocomplete="username" hidden>
+    <label for="nova-senha">Senha nova</label>
+    <input id="nova-senha" type="password" autocomplete="new-password" minlength="8" required>
+    <p class="aviso" id="aviso-senha" role="alert"></p>
+    <button class="bt escuro">Trocar senha</button>
+  </form>
+  <div class="dupla">
+    <button type="button" class="bt vazado" data-fechar>Voltar</button>
+    <button type="button" class="bt vazado perigo" id="bt-sair">Sair</button>
+  </div>
+</dialog>
+
+<!-- SOMAR A FOLHA -->
+<dialog id="dlg-soma" aria-labelledby="soma-tit">
+  <h2 id="soma-tit">Soma da folha</h2>
+  <p id="soma-dica"></p>
+  <div id="soma-lista"></div>
+  <p id="soma-fora" class="dica"></p>
+  <div id="soma-caixa" class="soma-caixa">Total <b id="soma-total" aria-live="polite"></b></div>
+  <button type="button" class="bt escuro" id="soma-levar">Levar para o caderno</button>
+  <button type="button" class="bt vazado" data-fechar>Voltar</button>
+</dialog>
+
+<!-- CONFIRMAR -->
+<dialog id="dlg-certeza" aria-labelledby="certeza-tit">
+  <h2 id="certeza-tit"></h2>
+  <p id="certeza-texto"></p>
+  <div class="dupla">
+    <button type="button" class="bt vazado" data-fechar>Voltar</button>
+    <button type="button" class="bt perigo-cheio" id="certeza-sim"></button>
+  </div>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/app.js"></script>
+<script src="js/folha.js"></script>
+</body>
+</html>
